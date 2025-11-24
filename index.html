@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef's Companion - App de Cocina</title>
+    <meta name="theme-color" content="#FF6B35">
+    <meta name="description" content="La app definitiva para cocineros apasionados - Gestiona recetas, planificación y lista de compras">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkNoZWYncyBDb21wYW5pb24iLAogICJzaG9ydF9uYW1lIjogIkNoZWZDb21wYW5pb24iLAogICJkZXNjcmlwdGlvbiI6ICJMYSBhcHAgZGVmaW5pdGl2YSBwYXJhIGNvY2luZXJvcyBhcGFzaW9uYWRvcyIsCiAgInRoZW1lX2NvbG9yIjogIiNGRjZCMzUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNGN0Y5RkMiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJzdGFydF91cmwiICI6ICIvIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLGJhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQXpOVEFnTVRnd0lqNDhjR0YwYUNCa1BTSWlMejQ4TDNOMlp6ND0iLAogICAgICAic2l6ZXMiOiAiMTkyeDE5MiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLGJhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQXpOVEFnTVRnd0lqNDhjR0YwYUNCa1BTSWlMejQ4TDNOMlp6ND0iLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0KICBdCn0=">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨‍🍳</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-light: #FF8E53;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --background: #F7F9FC;
+            --surface: #FFFFFF;
+            --text: #2D3748;
+            --text-light: #718096;
+            --error: #E53E3E;
+            --success: #38A169;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --radius-sm: 12px;
+        }
+
+        /* Dark Mode Variables */
+        .dark-mode {
+            --background: #1a202c;
+            --surface: #2d3748;
+            --text: #f7fafc;
+            --text-light: #cbd5e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        #app {
+            min-height: 100vh;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* App Layout */
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            padding-bottom: 80px;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .screen-container {
+            padding: 16px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Bottom Navigation */
+        .nav-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            padding: 8px 16px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        .nav-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Recipe Cards */
+        .recipe-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin: 16px 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+        }
+
+        .recipe-content {
+            padding: 16px;
+        }
+
+        .recipe-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .recipe-category {
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .recipe-time {
+            color: var(--text-light);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .recipe-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .difficulty-easy { background: var(--success); }
+        .difficulty-medium { background: var(--primary); }
+        .difficulty-hard { background: var(--error); }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .see-all {
+            color: var(--primary);
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Search */
+        .search-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 0 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 12px;
+            background: transparent;
+            font-size: 16px;
+            color: var(--text);
+        }
+
+        .filter-button {
+            background: var(--surface);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-button:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Shopping List */
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .ingredient-item:hover {
+            transform: translateX(4px);
+        }
+
+        .ingredient-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-light);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .ingredient-text {
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .ingredient-text.checked {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .ingredient-quantity {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(255, 107, 53, 0.6);
+        }
+
+        /* Stats */
+        .stats-card {
+            display: flex;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Settings */
+        .settings-list {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .setting-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .setting-text {
+            font-size: 16px;
+            color: var(--text);
+        }
+
+        .action-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .action-button:hover {
+            transform: translateX(4px);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #E2E8F0;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .quick-action {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action:hover .action-icon {
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .screen-container {
+                padding: 12px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .app-container {
+                max-width: 480px;
+                margin: 0 auto;
+                box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+                min-height: 100vh;
+                position: relative;
+            }
+            
+            body {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                padding: 20px 0;
+            }
+        }
+
+        /* Install Prompt */
+        .install-prompt {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            right: 20px;
+            background: var(--surface);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .install-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .install-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .install-text {
+            flex: 1;
+        }
+
+        .install-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .install-subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .install-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .install-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .install-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .install-secondary {
+            background: transparent;
+            color: var(--text);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="installPrompt" class="install-prompt">
+        <div class="install-content">
+            <div class="install-icon">👨‍🍳</div>
+            <div class="install-text">
+                <div class="install-title">Instalar Chef's Companion</div>
+                <div class="install-subtitle">Para una experiencia completa como app</div>
+            </div>
+            <div class="install-actions">
+                <button class="install-btn install-secondary" id="installCancel">Ahora no</button>
+                <button class="install-btn install-primary" id="installConfirm">Instalar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo mejorados
+        const sampleRecipes = [
+            {
+                id: '1',
+                name: 'Pasta Carbonara',
+                category: 'Italiana',
+                prepTime: 30,
+                difficulty: 'Fácil',
+                rating: 4.5,
+                image: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400&h=300&fit=crop',
+                ingredients: [
+                    { id: '1', name: 'Spaghetti', quantity: '200g', checked: false },
+                    { id: '2', name: 'Panceta', quantity: '150g', checked: false },
+                    { id: '3', name: 'Huevos', quantity: '2', checked: false },
+                    { id: '4', name: 'Queso Pecorino', quantity: '100g', checked: false },
+                ],
+                steps: ['Cocinar la pasta al dente', 'Freír la panceta crujiente', 'Batir los huevos con el queso', 'Mezclar todo rápidamente']
+            },
+            {
+                id: '2',
+                name: 'Ensalada César',
+                category: 'Ensaladas',
+                prepTime: 15,
+                difficulty: 'Fácil',
+                rating: 4.2,
+                image: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400&h=300&fit=crop',
+                ingredients: [
+                    { id: '1', name: 'Lechuga romana', quantity: '1 unidad', checked: false },
+                    { id: '2', name: 'Pechuga de pollo', quantity: '200g', checked: false },
+                    { id: '3', name: 'Crutones', quantity: '50g', checked: false },
+                    { id: '4', name: 'Queso parmesano', quantity: '30g', checked: false },
+                ],
+                steps: ['Lavar y cortar la lechuga', 'Cocinar y cortar el pollo', 'Preparar la salsa César', 'Mezclar todos los ingredientes']
+            },
+            {
+                id: '3',
+                name: 'Brownies de Chocolate',
+                category: 'Postres',
+                prepTime: 45,
+                difficulty: 'Medio',
+                rating: 4.8,
+                image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop',
+                ingredients: [
+                    { id: '1', name: 'Chocolate negro', quantity: '200g', checked: false },
+                    { id: '2', name: 'Mantequilla', quantity: '150g', checked: false },
+                    { id: '3', name: 'Azúcar', quantity: '250g', checked: false },
+                    { id: '4', name: 'Huevos', quantity: '3', checked: false },
+                ],
+                steps: ['Derretir chocolate y mantequilla', 'Batir huevos con azúcar', 'Mezclar ingredientes secos', 'Hornear a 180°C por 25min']
+            }
+        ];
+
+        // Iconos SVG mejorados
+        const icons = {
+            home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+            book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+            calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+            cart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+            user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+            search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>`,
+            filter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+            plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+            star: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+            check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+            bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+            heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+            share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+            help: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+            moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+            sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+            chevronLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>`,
+            chevronRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`
+        };
+
+        // Aplicación principal mejorada
+        class ChefsCompanionApp {
+            constructor() {
+                this.currentScreen = 'home';
+                this.shoppingList = JSON.parse(localStorage.getItem('shoppingList')) || [
+                    { id: '1', name: 'Tomates', quantity: '500g', category: 'Verduras', checked: false },
+                    { id: '2', name: 'Pechuga de pollo', quantity: '300g', category: 'Carnes', checked: true },
+                    { id: '3', name: 'Arroz', quantity: '1kg', category: 'Granos', checked: false },
+                    { id: '4', name: 'Cebolla', quantity: '2 unidades', category: 'Verduras', checked: false },
+                ];
+                this.recipes = JSON.parse(localStorage.getItem('recipes')) || sampleRecipes;
+                this.notifications = localStorage.getItem('notifications') !== 'false';
+                this.darkMode = localStorage.getItem('darkMode') === 'true';
+                this.searchQuery = '';
+                this.selectedCategory = 'Todas';
+                this.deferredPrompt = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.applyDarkMode();
+                this.render();
+                this.setupEventListeners();
+                this.setupPWA();
+            }
+
+            render() {
+                const app = document.getElementById('app');
+                app.innerHTML = this.getAppHTML();
+                this.renderScreen();
+            }
+
+            getAppHTML() {
+                return `
+                    <div class="app-container ${this.darkMode ? 'dark-mode' : ''}">
+                        <div class="content" id="content"></div>
+                        <nav class="nav-bottom">${this.getNavItems()}</nav>
+                    </div>
+                `;
+            }
+
+            getNavItems() {
+                const navItems = [
+                    { id: 'home', icon: 'home', label: 'Inicio' },
+                    { id: 'recipes', icon: 'book', label: 'Recetas' },
+                    { id: 'planner', icon: 'calendar', label: 'Planificador' },
+                    { id: 'shopping', icon: 'cart', label: 'Compras' },
+                    { id: 'profile', icon: 'user', label: 'Perfil' }
+                ];
+
+                return navItems.map(item => `
+                    <button class="nav-item ${this.currentScreen === item.id ? 'active' : ''}" 
+                            data-screen="${item.id}">
+                        <div class="nav-icon">${icons[item.icon]}</div>
+                        <span class="nav-text">${item.label}</span>
+                    </button>
+                `).join('');
+            }
+
+            renderScreen() {
+                const content = document.getElementById('content');
+                
+                switch(this.currentScreen) {
+                    case 'home': content.innerHTML = this.getHomeScreen(); break;
+                    case 'recipes': content.innerHTML = this.getRecipesScreen(); break;
+                    case 'planner': content.innerHTML = this.getPlannerScreen(); break;
+                    case 'shopping': content.innerHTML = this.getShoppingScreen(); break;
+                    case 'profile': content.innerHTML = this.getProfileScreen(); break;
+                }
+
+                this.setupScreenEventListeners();
+            }
+
+            getHomeScreen() {
+                const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+                const todayRecipes = [this.recipes[0], this.recipes[1]];
+                
+                return `
+                    <div class="screen active">
+                        <div class="screen-container">
+                            <div class="header">
+                                <div>
+                                    <h1 style="font-size: 28px; font-weight: bold; margin-bottom: 4px;">¡Buen día, Chef!</h1>
+                                    <p style="color: var(--text-light);">${today}</p>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-header">
+                                    <h2 class="section-title">Recetas de Hoy</h2>
+                                    <button class="see-all" data-screen="recipes">Ver todas</button>
+                                </div>
+                                ${todayRecipes.map(recipe => this.getRecipeCard(recipe)).join('')}
+                            </div>
+
+                            <div class="section">
+                                <div class="section-header">
+                                    <h2 class="section-title">Planificación Semanal</h2>
+                                    <button class="see-all" data-screen="planner">Ver calendario</button>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 16px 0;">
+                                    ${this.getWeekDays().map(day => `
+                                        <div style="text-align: center; padding: 12px 8px; cursor: pointer;" 
+                                             class="${day.isToday ? 'nav-item active' : ''}">
+                                            <div style="font-size: 12px; color: var(--text-light); margin-bottom: 4px;">${day.name}</div>
+                                            <div style="font-size: 16px; font-weight: bold;">${day.number}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <h2 class="section-title">Acciones Rápidas</h2>
+                                <div class="quick-actions">
+                                    <div class="quick-action" data-screen="recipes">
+                                        <div class="action-icon" style="background-color: var(--primary);">
+                                            ${icons.plus.replace('currentColor', 'white')}
+                                        </div>
+                                        <span style="font-size: 12px;">Nueva Receta</span>
+                                    </div>
+                                    <div class="quick-action" data-screen="shopping">
+                                        <div class="action-icon" style="background-color: var(--secondary);">
+                                            ${icons.cart.replace('currentColor', 'white')}
+                                        </div>
+                                        <span style="font-size: 12px;">Lista Compras</span>
+                                    </div>
+                                    <div class="quick-action" data-screen="planner">
+                                        <div class="action-icon" style="background-color: var(--accent);">
+                                            ${icons.calendar.replace('currentColor', 'var(--text)')}
+                                        </div>
+                                        <span style="font-size: 12px;">Planificar</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getRecipesScreen() {
+                const categories = ['Todas', 'Italiana', 'Ensaladas', 'Postres', 'Vegetariana'];
+                const filteredRecipes = this.getFilteredRecipes();
+                
+                return `
+                    <div class="screen active">
+                        <div class="screen-container">
+                            <div class="header">
+                                <h1 style="font-size: 24px; font-weight: bold;">Mis Recetas</h1>
+                            </div>
+
+                            <div class="search-container">
+                                <div class="search-bar">
+                                    ${icons.search}
+                                    <input type="text" class="search-input" placeholder="Buscar recetas..." 
+                                           value="${this.searchQuery}" id="searchInput">
+                                </div>
+                                <button class="filter-button" id="filterButton">
+                                    ${icons.filter}
+                                </button>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; margin-bottom: 16px;">
+                                ${categories.map(category => `
+                                    <button style="padding: 8px 16px; border: none; border-radius: 20px; 
+                                            background-color: ${this.selectedCategory === category ? 'var(--primary)' : 'var(--surface)'}; 
+                                            color: ${this.selectedCategory === category ? 'white' : 'var(--text)'}; 
+                                            font-weight: 500; white-space: nowrap; cursor: pointer;"
+                                            data-category="${category}">
+                                        ${category}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div>
+                                ${filteredRecipes.length > 0 ? 
+                                    filteredRecipes.map(recipe => this.getRecipeCard(recipe)).join('') :
+                                    '<div style="text-align: center; padding: 40px; color: var(--text-light);">No se encontraron recetas</div>'
+                                }
+                            </div>
+                        </div>
+
+                        <button class="fab" id="addRecipeBtn">
+                            ${icons.plus}
+                        </button>
+                    </div>
+                `;
+            }
+
+            getPlannerScreen() {
+                return `
+                    <div class="screen active">
+                        <div class="screen-container">
+                            <div class="header">
+                                <h1 style="font-size: 24px; font-weight: bold;">Planificador</h1>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <button style="border: none; background: none; cursor: pointer;" id="prevWeek">
+                                    ${icons.chevronLeft}
+                                </button>
+                                <h2 style="font-size: 18px; font-weight: 600;" id="currentMonth">Enero 2024</h2>
+                                <button style="border: none; background: none; cursor: pointer;" id="nextWeek">
+                                    ${icons.chevronRight}
+                                </button>
+                            </div>
+
+                            <div style="text-align: center; margin-bottom: 20px;">
+                                <span style="font-weight: 500;" id="currentWeek">Semana 15-21 Ene</span>
+                            </div>
+
+                            ${this.getWeekDays().map((day, index) => `
+                                <div style="margin-bottom: 16px;">
+                                    <div style="background-color: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 8px;">
+                                        <h3 style="font-size: 18px; font-weight: bold;">${day.fullName}</h3>
+                                        <span style="color: var(--text-light);">${day.number} ${day.month}</span>
+                                    </div>
+                                    ${index === 0 ? this.getRecipeCard(this.recipes[0]) : ''}
+                                    ${index === 1 ? this.getRecipeCard(this.recipes[1]) : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <button class="fab" id="addPlanBtn">
+                            ${icons.plus}
+                        </button>
+                    </div>
+                `;
+            }
+
+            getShoppingScreen() {
+                const stats = {
+                    total: this.shoppingList.length,
+                    completed: this.shoppingList.filter(item => item.checked).length,
+                    pending: this.shoppingList.filter(item => !item.checked).length
+                };
+
+                return `
+                    <div class="screen active">
+                        <div class="screen-container">
+                            <div class="header">
+                                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                    <h1 style="font-size: 24px; font-weight: bold;">Lista de Compras</h1>
+                                    <button style="border: none; background: none; cursor: pointer;" id="addItemBtn">
+                                        ${icons.plus}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="stats-card">
+                                <div class="stat-item">
+                                    <div class="stat-number">${stats.total}</div>
+                                    <div class="stat-label">Total</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">${stats.completed}</div>
+                                    <div class="stat-label">Comprado</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">${stats.pending}</div>
+                                    <div class="stat-label">Pendiente</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                ${this.shoppingList.map(item => this.getIngredientItem(item)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getProfileScreen() {
+                return `
+                    <div class="screen active">
+                        <div class="screen-container">
+                            <div class="header">
+                                <h1 style="font-size: 24px; font-weight: bold;">Mi Perfil</h1>
+                            </div>
+
+                            <div style="display: flex; align-items: center; margin-bottom: 32px; background-color: var(--surface); padding: 20px; border-radius: 16px; box-shadow: var(--shadow);">
+                                <div style="width: 80px; height: 80px; border-radius: 40px; background: linear-gradient(45deg, var(--primary), var(--secondary)); margin-right: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px;">
+                                    👨‍🍳
+                                </div>
+                                <div>
+                                    <h2 style="font-size: 24px; font-weight: bold; margin-bottom: 4px;">Chef Alejandro</h2>
+                                    <p style="color: var(--text-light); margin-bottom: 12px;">Apasionado por la cocina italiana</p>
+                                    <div style="display: flex; gap: 24px;">
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: bold;">${this.recipes.length}</div>
+                                            <div style="font-size: 12px; color: var(--text-light);">Recetas</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 18px; font-weight: bold;">156</div>
+                                            <div style="font-size: 12px; color: var(--text-light);">Seguidores</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <h2 class="section-title">Configuración</h2>
+                                <div class="settings-list">
+                                    <div class="setting-item">
+                                        <div class="setting-left">
+                                            ${icons.bell}
+                                            <span class="setting-text">Notificaciones</span>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" ${this.notifications ? 'checked' : ''} id="notificationsToggle">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="setting-item">
+                                        <div class="setting-left">
+                                            ${this.darkMode ? icons.sun : icons.moon}
+                                            <span class="setting-text">Modo Oscuro</span>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" ${this.darkMode ? 'checked' : ''} id="darkModeToggle">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <h2 class="section-title">Acciones</h2>
+                                <button class="action-button">
+                                    ${icons.heart}
+                                    <span>Recetas Favoritas</span>
+                                </button>
+                                <button class="action-button" id="shareAppBtn">
+                                    ${icons.share}
+                                    <span>Compartir App</span>
+                                </button>
+                                <button class="action-button">
+                                    ${icons.help}
+                                    <span>Ayuda y Soporte</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getRecipeCard(recipe) {
+                return `
+                    <div class="recipe-card" data-recipe-id="${recipe.id}">
+                        <img src="${recipe.image}" alt="${recipe.name}" class="recipe-image" onerror="this.style.display='none'">
+                        <div class="recipe-content">
+                            <h3 class="recipe-name">${recipe.name}</h3>
+                            <div class="recipe-meta">
+                                <span class="recipe-category">${recipe.category}</span>
+                                <span class="recipe-time">
+                                    ${icons.clock} ${recipe.prepTime}min
+                                </span>
+                            </div>
+                            <div class="recipe-footer">
+                                <span class="difficulty-badge difficulty-${recipe.difficulty.toLowerCase()}">
+                                    ${recipe.difficulty}
+                                </span>
+                                <div class="rating">
+                                    ${icons.star}
+                                    <span>${recipe.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getIngredientItem(item) {
+                return `
+                    <div class="ingredient-item" data-item-id="${item.id}">
+                        <div class="ingredient-left">
+                            <div class="checkbox ${item.checked ? 'checked' : ''}">
+                                ${item.checked ? icons.check : ''}
+                            </div>
+                            <span class="ingredient-text ${item.checked ? 'checked' : ''}">${item.name}</span>
+                        </div>
+                        <span class="ingredient-quantity">${item.quantity}</span>
+                    </div>
+                `;
+            }
+
+            getWeekDays() {
+                const days = [];
+                const today = new Date();
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date();
+                    date.setDate(today.getDate() + i);
+                    
+                    days.push({
+                        name: date.toLocaleDateString('es-ES', { weekday: 'short' }),
+                        fullName: date.toLocaleDateString('es-ES', { weekday: 'long' }),
+                        number: date.getDate(),
+                        month: date.toLocaleDateString('es-ES', { month: 'short' }),
+                        isToday: i === 0
+                    });
+                }
+                
+                return days;
+            }
+
+            getFilteredRecipes() {
+                let filtered = this.recipes;
+                
+                if (this.searchQuery) {
+                    filtered = filtered.filter(recipe => 
+                        recipe.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                        recipe.category.toLowerCase().includes(this.searchQuery.toLowerCase())
+                    );
+                }
+                
+                if (this.selectedCategory !== 'Todas') {
+                    filtered = filtered.filter(recipe => recipe.category === this.selectedCategory);
+                }
+                
+                return filtered;
+            }
+
+            setupEventListeners() {
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.nav-item')) {
+                        const screen = e.target.closest('.nav-item').dataset.screen;
+                        this.navigateTo(screen);
+                    }
+
+                    if (e.target.closest('[data-screen]')) {
+                        const screen = e.target.closest('[data-screen]').dataset.screen;
+                        this.navigateTo(screen);
+                    }
+                });
+
+                // PWA Install
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    this.showInstallPrompt();
+                });
+
+                document.getElementById('installConfirm')?.addEventListener('click', () => {
+                    this.installPWA();
+                });
+
+                document.getElementById('installCancel')?.addEventListener('click', () => {
+                    this.hideInstallPrompt();
+                });
+            }
+
+            setupScreenEventListeners() {
+                // Search functionality
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.searchQuery = e.target.value;
+                        this.renderScreen();
+                    });
+                }
+
+                // Category filters
+                document.querySelectorAll('[data-category]').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        this.selectedCategory = e.currentTarget.dataset.category;
+                        this.renderScreen();
+                    });
+                });
+
+                // Shopping list checkboxes
+                document.querySelectorAll('.checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('click', (e) => {
+                        const itemId = e.currentTarget.closest('.ingredient-item').dataset.itemId;
+                        this.toggleShoppingItem(itemId);
+                    });
+                });
+
+                // Settings toggles
+                const notificationsToggle = document.getElementById('notificationsToggle');
+                if (notificationsToggle) {
+                    notificationsToggle.addEventListener('change', (e) => {
+                        this.toggleSetting('notifications', e.target.checked);
+                    });
+                }
+
+                const darkModeToggle = document.getElementById('darkModeToggle');
+                if (darkModeToggle) {
+                    darkModeToggle.addEventListener('change', (e) => {
+                        this.toggleSetting('darkMode', e.target.checked);
+                    });
+                }
+
+                // Share functionality
+                const shareAppBtn = document.getElementById('shareAppBtn');
+                if (shareAppBtn) {
+                    shareAppBtn.addEventListener('click', () => {
+                        this.shareApp();
+                    });
+                }
+
+                // Add buttons
+                const addButtons = ['addRecipeBtn', 'addPlanBtn', 'addItemBtn'];
+                addButtons.forEach(btnId => {
+                    const btn = document.getElementById(btnId);
+                    if (btn) {
+                        btn.addEventListener('click', () => {
+                            this.showAddModal();
+                        });
+                    }
+                });
+            }
+
+            setupPWA() {
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('/sw.js').catch(console.error);
+                }
+            }
+
+            navigateTo(screen) {
+                this.currentScreen = screen;
+                this.render();
+            }
+
+            toggleShoppingItem(id) {
+                this.shoppingList = this.shoppingList.map(item => 
+                    item.id === id ? { ...item, checked: !item.checked } : item
+                );
+                this.saveShoppingList();
+                this.renderScreen();
+            }
+
+            toggleSetting(setting, value) {
+                this[setting] = value;
+                localStorage.setItem(setting, value);
+                
+                if (setting === 'darkMode') {
+                    this.applyDarkMode();
+                    this.render();
+                }
+            }
+
+            applyDarkMode() {
+                if (this.darkMode) {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            }
+
+            saveShoppingList() {
+                localStorage.setItem('shoppingList', JSON.stringify(this.shoppingList));
+            }
+
+            showInstallPrompt() {
+                const prompt = document.getElementById('installPrompt');
+                if (prompt) {
+                    prompt.style.display = 'block';
+                }
+            }
+
+            hideInstallPrompt() {
+                const prompt = document.getElementById('installPrompt');
+                if (prompt) {
+                    prompt.style.display = 'none';
+                }
+            }
+
+            async installPWA() {
+                if (this.deferredPrompt) {
+                    this.deferredPrompt.prompt();
+                    const { outcome } = await this.deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        this.hideInstallPrompt();
+                    }
+                    this.deferredPrompt = null;
+                }
+            }
+
+            async shareApp() {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: "Chef's Companion",
+                            text: "La app definitiva para cocineros apasionados",
+                            url: window.location.href
+                        });
+                    } catch (err) {
+                        console.log('Error sharing:', err);
+                    }
+                } else {
+                    // Fallback: copy to clipboard
+                    navigator.clipboard.writeText(window.location.href);
+                    alert('¡Enlace copiado al portapapeles! Comparte la app con tus amigos.');
+                }
+            }
+
+            showAddModal() {
+                // Implementar modal para añadir elementos
+                alert('¡Funcionalidad de añadir próximamente disponible!');
+            }
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChefsCompanionApp();
+        });
+
+        // Service Worker simplificado
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (event) => {
+                    console.log('Service Worker instalado');
+                });
+
+                self.addEventListener('fetch', (event) => {
+                    event.respondWith(
+                        caches.match(event.request).then(response => {
+                            return response || fetch(event.request);
+                        })
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl).catch(console.error);
+        }
+    </script>
+</body>
+</html>
